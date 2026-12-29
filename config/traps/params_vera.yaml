@@ -1,0 +1,23 @@
+Trap:
+  f_RF: 28e6 # 28e6 # Hz
+
+  VDC: 79.6 # V
+  VRF: 905.0 # V
+
+  # Characteristic trap dimensions
+  rho: 0.5e-3  # m
+  d: 1.15e-3  # m
+
+  # Geometric factors
+  alpha: 0.207  
+  kappa_x: 0.972
+  kappa_y: 0.974
+  kappa_z: 0.104
+
+  # Mathieu parameters
+  ax: -9.080e-4
+  ay: -9.080e-4
+  az: 1.816e-3 
+  qx: 1.282e-1 
+  qy: -1.285e-1
+  qz: 2.593e-3 

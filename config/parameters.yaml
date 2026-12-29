@@ -1,0 +1,28 @@
+Output:
+  OUTPUT_PARTICLES: false
+  OUTPUT_EVERY: 0.179e-9 # seconds of simulation time between outputs
+  OUTPUT_START: 0 # seconds
+
+Simulation:
+  PSEUDO_POTENTIAL: true # true: pseudo-harmonic trap; false: time-dependent RF trap
+  TOTAL_TIME: 1 # seconds
+  DT: 2e-9 #2 0.179e-9 # seconds 
+  STEPS: 10000000
+  DAMPING: 0 # damping factor 
+  FORCE_CONVERGENCE_THRESHOLD: 1e-23 #1e-25 # Newton 
+
+# Shared fractional RF amplitude noise; applies only to the time-dependent RF trap.
+RFNoise:
+  RMS: 0.0 # dimensionless standard deviation; 0 disables noise, 1e-3 means 0.1%
+  CORRELATION_TIME: 1e-7 # seconds (must be positive)
+  SEED: 12345 # nonnegative integer; change for independent noise realizations
+
+# FIRE Algorithm
+FIRE:
+  ENABLED: true
+  DT_MAX: 1e-7 #1e-7 # Maximum allowed time step for the FIRE algorithm  # ≈ 0.1 / f_r[Hz]; ~half the Verlet limit for f_r ≈ 2.4 MHz
+  ALPHA_START: 0.1 # Alpha controls the initial mixing factor for the FIRE algorithm
+  N_MIN: 5 # Minimum number of steps before adjusting the time step in the FIRE algorithm
+  F_INC: 1.1 # Factor by which to increase the time step when the system is downhill
+  F_DEC: 0.5 # Factor by which to decrease the time step when the system is not downhill
+  F_ALPHA: 0.99 # Factor by which to decrease the mixing factor alpha each time it is updated

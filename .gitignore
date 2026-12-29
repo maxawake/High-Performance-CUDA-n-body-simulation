@@ -1,0 +1,10 @@
+bin/
+lib/
+output.h5
+.vscode
+output/
+**/__pycache__/
+venv/
+.venv/
+vendor/
+.ruff_cache
