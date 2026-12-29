@@ -22,7 +22,7 @@ const double CHARGE_MASS_RATIO = Q0 / M0; // Charge to mass ratio
 const double SMOOTHING = 1e-10;
 
 // **CUDA constants**
-const int BLOCK_DIM = 512; // Number of threads per block
+const int BLOCK_DIM = 32; // Number of threads per block
 
 #endif // CONSTANTS_CUH
 

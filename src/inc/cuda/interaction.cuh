@@ -13,12 +13,15 @@
 
 __device__ void particle_interaction(const double3 &point, const double3 &charge_position, const double3 &charge_velocity, const double &charge, double3 &B, double3 &E, const SimulationParameters& p) {
     double3 r_vec = vector_subtract(point, charge_position); // This way so E and B field are positive
-
     double r = vector_norm(r_vec);
 
     // Electric field of a charge
-    double r_cube = pow(sqrt(r*r + SMOOTHING*SMOOTHING), 3);
-    double E_factor = charge / (4.0 * M_PI * EPS0 * r_cube);
+    double inv_r = rsqrt(vector_dot(r_vec, r_vec) + SMOOTHING * SMOOTHING);
+    double E_factor =
+        (charge * (1.0 / (4.0 * M_PI * EPS0)))
+        * inv_r * inv_r * inv_r;
+
+    // update electric field components
     E.x += r_vec.x * E_factor;
     E.y += r_vec.y * E_factor;
     E.z += r_vec.z * E_factor;

@@ -5,9 +5,9 @@ Output:
 
 Simulation:
   PSEUDO_POTENTIAL: true # true: pseudo-harmonic trap; false: time-dependent RF trap
-  TOTAL_TIME: 1 # seconds
+  TOTAL_TIME: 10e-8 # seconds
   DT: 2e-9 #2 0.179e-9 # seconds 
-  STEPS: 10000000
+  STEPS: 100
   DAMPING: 0 # damping factor 
   FORCE_CONVERGENCE_THRESHOLD: 1e-23 #1e-25 # Newton 
 

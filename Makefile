@@ -38,7 +38,7 @@ ifeq ($(HOSTNAME), max-pc)
     OBJS := $(LIB_DIR)/hdf5_helper.o $(LIB_DIR)/sdl_camera.o $(LIB_DIR)/imgui_panel.o \
              $(LIB_DIR)/imgui.o $(LIB_DIR)/imgui_draw.o $(LIB_DIR)/imgui_tables.o \
              $(LIB_DIR)/imgui_widgets.o $(LIB_DIR)/imgui_impl_sdl2.o $(LIB_DIR)/imgui_impl_sdlrenderer2.o
-    TARGETS := $(BIN_DIR)/nbody $(BIN_DIR)/sdl
+    TARGETS := $(BIN_DIR)/main# $(BIN_DIR)/sdl
     ARCH := sm_89
 endif
 
@@ -84,13 +84,13 @@ $(LIB_DIR)/imgui_impl_sdlrenderer2.o: $(IMGUI_DIR)/backends/imgui_impl_sdlrender
 endif
 
 # === Binary build rules ===
-$(BIN_DIR)/nbody: $(SRC_DIR)/main.cu $(OBJS) $(HEADERS)
+$(BIN_DIR)/main: $(SRC_DIR)/main.cu $(OBJS) $(HEADERS)
 	$(NVCC) -O3 --compiler-options "-O3 -Wall -Wextra" -o $@ $(filter %.cu %.o,$^) $(INC) $(LIB) -arch=$(ARCH) $(FLAGS)
 
-ifeq ($(HOSTNAME), max-pc)
-$(BIN_DIR)/sdl: $(SRC_DIR)/main.cu $(OBJS) $(HEADERS)
-	$(NVCC) -O3 --compiler-options "-O3 -Wall -Wextra" -o $@ $(filter %.cu %.o,$^) $(INC) $(LIB) -arch=$(ARCH) $(FLAGS)
-endif
+# ifeq ($(HOSTNAME), max-pc)
+# $(BIN_DIR)/main: $(SRC_DIR)/main.cu $(OBJS) $(HEADERS)
+# 	$(NVCC) -O3 --compiler-options "-O3 -Wall -Wextra" -o $@ $(filter %.cu %.o,$^) $(INC) $(LIB) -arch=$(ARCH) $(FLAGS)
+# endif
 
 # Standalone timing harness, independent of SDL and HDF5.
 $(BIN_DIR)/scaling: $(SRC_DIR)/scaling.cu $(wildcard $(SRC_DIR)/inc/cuda/*.cuh)
