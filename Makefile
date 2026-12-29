@@ -91,3 +91,7 @@ ifeq ($(HOSTNAME), max-pc)
 $(BIN_DIR)/sdl: $(SRC_DIR)/main.cu $(OBJS) $(HEADERS)
 	$(NVCC) -O3 --compiler-options "-O3 -Wall -Wextra" -o $@ $(filter %.cu %.o,$^) $(INC) $(LIB) -arch=$(ARCH) $(FLAGS)
 endif
+
+# Standalone timing harness, independent of SDL and HDF5.
+$(BIN_DIR)/scaling: $(SRC_DIR)/scaling.cu $(wildcard $(SRC_DIR)/inc/cuda/*.cuh)
+	$(NVCC) -O3 -arch=$(ARCH) $(FLAGS) -o $@ $< -lyaml-cpp -L$(CUDA_ROOT)/lib64/stubs -lcuda

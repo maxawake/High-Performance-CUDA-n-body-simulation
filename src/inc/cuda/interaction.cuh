@@ -24,10 +24,11 @@ __device__ void particle_interaction(const double3 &point, const double3 &charge
     E.z += r_vec.z * E_factor;
 }
 
+template<int Tile>
 __device__ void compute_forces(Particle* particle, int global_id, const double3 &position, double mass, double charge, const SimulationParameters& params, double time, double3 &E, double3 &B) {
-    __shared__ double3 shared_pos[BLOCK_DIM];
-    __shared__ double3 shared_vel[BLOCK_DIM];
-    __shared__ double shared_charge[BLOCK_DIM];
+    __shared__ double3 shared_pos[Tile];
+    __shared__ double3 shared_vel[Tile];
+    __shared__ double shared_charge[Tile];
 
     int tid = threadIdx.x;
 
@@ -42,8 +43,8 @@ __device__ void compute_forces(Particle* particle, int global_id, const double3 
 
     /* --- MAIN INTERACTION LOOP --- */
     // Compute the interaction with all other particles using shared memory and tiling
-    for (int tile = 0; tile < (params.NUM_PARTICLES + BLOCK_DIM - 1) / BLOCK_DIM; tile++) {
-        int shared_idx = tile * BLOCK_DIM + tid;
+    for (int tile = 0; tile < (params.NUM_PARTICLES + Tile - 1) / Tile; tile++) {
+        int shared_idx = tile * Tile + tid;
 
         // Load particle data into shared memory
         if (shared_idx < params.NUM_PARTICLES) {
@@ -54,8 +55,8 @@ __device__ void compute_forces(Particle* particle, int global_id, const double3 
         __syncthreads(); // Wait for all threads to finish loading
 
         // Compute interactions with particles in the shared memory tile
-        for (int j = 0; j < BLOCK_DIM && (tile * BLOCK_DIM + j) < params.NUM_PARTICLES; j++) {
-            if (global_id == tile * BLOCK_DIM + j) continue;
+        for (int j = 0; j < Tile && (tile * Tile + j) < params.NUM_PARTICLES; j++) {
+            if (global_id == tile * Tile + j) continue;
                 particle_interaction(position, shared_pos[j], shared_vel[j], shared_charge[j], B, E, params);
         }
         __syncthreads(); // Wait for all threads to finish computing interactions
@@ -71,6 +72,7 @@ __device__ inline double3 electric_force(const double3 &E, double charge) {
 }
 
 // --- Velocity Verlet (kick-drift-kick leapfrog) ---
+template<int Tile = BLOCK_DIM>
 __global__ void compute_initial_force(Particle* particle, ForceField force, SimulationParameters params, double time) {
     int global_id = blockIdx.x * blockDim.x + threadIdx.x;
     bool valid = global_id < params.NUM_PARTICLES;
@@ -80,7 +82,7 @@ __global__ void compute_initial_force(Particle* particle, ForceField force, Simu
     double mass = valid ? particle->m[global_id] : 1.0;
 
     double3 E, B;
-    compute_forces(particle, global_id, position, mass, charge, params, time, E, B);
+    compute_forces<Tile>(particle, global_id, position, mass, charge, params, time, E, B);
 
     if (!valid) return;
 
@@ -113,6 +115,7 @@ __global__ void verlet_kick_drift(Particle* particle, ForceField force, Simulati
 }
 
 // Force at the new positions + second half-kick
+template<int Tile = BLOCK_DIM>
 __global__ void verlet_force_kick(Particle* particle, ForceField force, SimulationParameters params, int step, double time, double* metrics) {
     int global_id = blockIdx.x * blockDim.x + threadIdx.x;
     bool valid = global_id < params.NUM_PARTICLES;
@@ -123,7 +126,7 @@ __global__ void verlet_force_kick(Particle* particle, ForceField force, Simulati
 
     // Every thread of the block must reach this call: it contains __syncthreads().
     double3 E, B;
-    compute_forces(particle, global_id, position, mass, charge, params, time, E, B);
+    compute_forces<Tile>(particle, global_id, position, mass, charge, params, time, E, B);
 
     if (!valid) return;
 
